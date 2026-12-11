@@ -13,7 +13,7 @@ namespace BotConnections {
 	pros::Rotation FBODOM(12);
 
 	pros::Motor JosephJaw(9);
-	pros::MotorGroup LondonLift({2,10});
+	pros::MotorGroup LondonLift({2,-10});
 	pros::adi::Pneumatics london_pneumatic('H', false);
 
 	void initialize() {
