@@ -423,6 +423,7 @@ namespace RecordedAuton {
 		}
 		if (!pros::competition::is_autonomous() || pros::competition::is_disabled()) return;
 		Controls::processLondonButtons(0);
+		Controls::processJosephJawButtons(0);
 		Controls::processPneumaticsButtons(0);
 
 		const float start_heading = static_cast<float>(BotConnections::imu.get_heading())
@@ -472,7 +473,7 @@ namespace RecordedAuton {
 				? samples[sample_index].buttons
 				: 0;
 			Controls::processLondonButtons(buttons);
-			Controls::processIntakeButtons(buttons);
+			Controls::processJosephJawButtons(buttons);
 			Controls::processPneumaticsButtons(buttons);
 
 			std::size_t nearest_index = progress_index;
@@ -566,7 +567,7 @@ namespace RecordedAuton {
 		BotConnections::left_mg.brake();
 		BotConnections::right_mg.brake();
 		Controls::processLondonButtons(0);
-		Controls::processIntakeButtons(0);
+		Controls::processJosephJawButtons(0);
 		Controls::processPneumaticsButtons(0);
 	}
 }

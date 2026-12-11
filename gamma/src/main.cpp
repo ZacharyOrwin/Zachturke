@@ -91,7 +91,7 @@ void opcontrol() {
 		RecordedAuton::update_driver_recording();
 		processDrive();
 		processLondon();
-		processIntake();
+		processJosephJaw();
 		processPneumatics();
 		pros::delay(Properties::TICK_DELAY_MSEC);
 	}

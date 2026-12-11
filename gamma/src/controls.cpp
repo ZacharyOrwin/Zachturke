@@ -21,8 +21,8 @@ namespace Controls {
 		std::uint16_t previous_london_buttons = 0;
 		bool london_position_control_active = false;
 		bool previous_pneumatics_y = false;
+		constexpr std::int32_t JOSEPH_JAW_SPEED = 100;
 		constexpr std::int32_t LONDON_POSITION_VELOCITY_RPM = 200;
-		constexpr std::int32_t INTAKE_MAX_VELOCITY_RPM = 200;
 		constexpr double LONDON_GEAR_REDUCTION = 84.0 / 12.0;
 
 		int clamp_motor_input(int input) {
@@ -46,12 +46,12 @@ namespace Controls {
 
 		void process_london_buttons(std::uint16_t buttons) {
 			const bool moving_manually =
-				(buttons & (RecordedAuton::BUTTON_L2 | RecordedAuton::BUTTON_UP))
-				|| (buttons & (RecordedAuton::BUTTON_L1 | RecordedAuton::BUTTON_DOWN));
-			if (buttons & (RecordedAuton::BUTTON_L2 | RecordedAuton::BUTTON_UP)) {
+				(buttons & (RecordedAuton::BUTTON_R1 | RecordedAuton::BUTTON_UP))
+				|| (buttons & (RecordedAuton::BUTTON_R2 | RecordedAuton::BUTTON_DOWN));
+			if (buttons & (RecordedAuton::BUTTON_R1 | RecordedAuton::BUTTON_UP)) {
 				BotConnections::LondonLift.move(Properties::MAX_MOTOR_VOLTS);
 				london_position_control_active = false;
-			} else if (buttons & (RecordedAuton::BUTTON_L1 | RecordedAuton::BUTTON_DOWN)) {
+			} else if (buttons & (RecordedAuton::BUTTON_R2 | RecordedAuton::BUTTON_DOWN)) {
 				BotConnections::LondonLift.move(-Properties::MAX_MOTOR_VOLTS);
 				london_position_control_active = false;
 			}
@@ -82,20 +82,20 @@ namespace Controls {
 			previous_pneumatics_y = pressed;
 		}
 
-		void process_intake_buttons(std::uint16_t buttons) {
-			const bool forward = (buttons & RecordedAuton::BUTTON_R1) != 0;
-			const bool reverse = (buttons & RecordedAuton::BUTTON_R2) != 0;
-			if (forward == reverse) {
-				BotConnections::intake.brake();
+		void process_joseph_jaw_buttons(std::uint16_t buttons) {
+			const bool close = (buttons & RecordedAuton::BUTTON_L1) != 0;
+			const bool open = (buttons & RecordedAuton::BUTTON_L2) != 0;
+			if (close == open) {
+				BotConnections::JosephJaw.brake();
 				return;
 			}
 
-			const std::int32_t velocity = forward
-				? INTAKE_MAX_VELOCITY_RPM
-				: -INTAKE_MAX_VELOCITY_RPM;
-			if (BotConnections::intake.move_velocity(velocity) == PROS_ERR) {
-				std::printf("Intake velocity command failed.\n");
-				BotConnections::intake.brake();
+			const std::int32_t speed = close
+				? -JOSEPH_JAW_SPEED
+				: JOSEPH_JAW_SPEED;
+			if (BotConnections::JosephJaw.move(speed) == PROS_ERR) {
+				std::printf("Joseph jaw motor command failed.\n");
+				BotConnections::JosephJaw.brake();
 			}
 		}
 	}
@@ -174,11 +174,11 @@ namespace Controls {
 	void processLondon() {
 		pros::Controller& controller = BotConnections::controller;
 		std::uint16_t buttons = 0;
-		if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
-			buttons |= RecordedAuton::BUTTON_L1;
+		if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+			buttons |= RecordedAuton::BUTTON_R1;
 		}
-		if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
-			buttons |= RecordedAuton::BUTTON_L2;
+		if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+			buttons |= RecordedAuton::BUTTON_R2;
 		}
 		if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_A)) {
 			buttons |= RecordedAuton::BUTTON_A;
@@ -196,20 +196,20 @@ namespace Controls {
 		process_london_buttons(buttons);
 	}
 
-	void processIntake() {
+	void processJosephJaw() {
 		pros::Controller& controller = BotConnections::controller;
 		std::uint16_t buttons = 0;
-		if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
-			buttons |= RecordedAuton::BUTTON_R1;
+		if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L1)) {
+			buttons |= RecordedAuton::BUTTON_L1;
 		}
-		if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
-			buttons |= RecordedAuton::BUTTON_R2;
+		if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_L2)) {
+			buttons |= RecordedAuton::BUTTON_L2;
 		}
-		process_intake_buttons(buttons);
+		process_joseph_jaw_buttons(buttons);
 	}
 
-	void processIntakeButtons(std::uint16_t buttons) {
-		process_intake_buttons(buttons);
+	void processJosephJawButtons(std::uint16_t buttons) {
+		process_joseph_jaw_buttons(buttons);
 	}
 
 	void processPneumatics() {
