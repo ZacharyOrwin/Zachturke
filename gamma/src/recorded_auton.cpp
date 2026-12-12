@@ -544,7 +544,7 @@ namespace RecordedAuton {
 			const float heading_correction = std::max(
 				-Properties::RECORDED_AUTON_MAX_HEADING_CORRECTION,
 				std::min(
-					-Properties::RECORDED_AUTON_HEADING_GAIN * heading_error,
+					Properties::RECORDED_AUTON_HEADING_GAIN * heading_error,
 					Properties::RECORDED_AUTON_MAX_HEADING_CORRECTION
 				)
 			);
