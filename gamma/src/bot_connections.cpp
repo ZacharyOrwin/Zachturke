@@ -8,7 +8,7 @@ namespace BotConnections {
 	pros::MotorGroup left_mg({-13,14,-15});
 	pros::MotorGroup right_mg({18,-19,20});
 
-	pros::Imu imu(1);
+	pros::Imu imu(3);
 	pros::Rotation LRODOM(11);
 	pros::Rotation FBODOM(12);
 

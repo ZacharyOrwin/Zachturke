@@ -20,7 +20,7 @@ namespace RecordedAuton {
 		constexpr float MAX_STEERING_RATIO = 0.5f;
 		constexpr float MIN_FORWARD_DELTA_CDEG = 500.0f;
 		constexpr std::size_t PATH_SEARCH_WINDOW = 300;
-		constexpr std::uint32_t MAX_REPLAY_OVERRUN_MSEC = 10000;
+		constexpr std::uint32_t MAX_REPLAY_OVERRUN_MSEC = 500;
 
 		struct Sample {
 			std::uint32_t time_msec;
@@ -449,6 +449,12 @@ namespace RecordedAuton {
 
 		while (pros::competition::is_autonomous() && !pros::competition::is_disabled()) {
 			const std::uint32_t elapsed = pros::millis() - start_time;
+			if (elapsed >= final_time
+				&& elapsed - final_time >= MAX_REPLAY_OVERRUN_MSEC) {
+				std::printf("Replay ended after its 500 ms overrun buffer.\n");
+				break;
+			}
+
 			const std::int32_t lr_position = BotConnections::LRODOM.get_position();
 			const std::int32_t fb_position = BotConnections::FBODOM.get_position();
 			const float heading = static_cast<float>(BotConnections::imu.get_heading())
@@ -555,11 +561,6 @@ namespace RecordedAuton {
 				&& elapsed > final_time) {
 				break;
 			}
-			if (elapsed > final_time + MAX_REPLAY_OVERRUN_MSEC) {
-				std::printf("Replay ended at its maximum overrun time.\n");
-				break;
-			}
-
 			drive_pure_pursuit(forward, turn);
 			pros::delay(Properties::TICK_DELAY_MSEC);
 		}
@@ -568,6 +569,8 @@ namespace RecordedAuton {
 		BotConnections::right_mg.brake();
 		Controls::processLondonButtons(0);
 		Controls::processJosephJawButtons(0);
+		BotConnections::LondonLift.brake();
+		BotConnections::JosephJaw.brake();
 		Controls::processPneumaticsButtons(0);
 	}
 }
